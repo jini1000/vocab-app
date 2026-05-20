@@ -32,7 +32,7 @@ export default function Home() {
     },
     {
       href: '/study',
-      label: '카드 학습',
+      label: '단어 암기',
       desc: '카드를 뒤집어 외워요',
       icon: '📚',
       bg: 'bg-indigo-500 hover:bg-indigo-600',
@@ -54,7 +54,7 @@ export default function Home() {
   ];
 
   return (
-    <main className="flex flex-col items-center min-h-screen px-4 py-10">
+    <main className="flex flex-col items-center min-h-screen px-4 pt-10 page-safe">
       {/* Header */}
       <div className="mb-10 text-center">
         <div className="text-5xl mb-3">📖</div>

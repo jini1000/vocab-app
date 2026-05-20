@@ -16,20 +16,48 @@ export default function StudyPage() {
     setWords(all);
   }, []);
 
+  // 모바일에서 voices는 비동기 로드 — 컴포넌트 마운트 시 미리 로드
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const load = () => window.speechSynthesis.getVoices();
+    load();
+    window.speechSynthesis.addEventListener('voiceschanged', load);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', load);
+  }, []);
+
   const speak = useCallback((text: string) => {
     if (!voiceOn || typeof window === 'undefined') return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-US';
-    utter.rate = 0.9;
-    window.speechSynthesis.speak(utter);
+    if (!('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      // iOS Safari: paused 상태이면 resume 없이 speak가 무시됨
+      if (synth.paused) synth.resume();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.9;
+      utter.pitch = 1;
+      utter.volume = 1;
+
+      // 로드된 voices 중 영어 음성 우선 선택
+      const voices = synth.getVoices();
+      const enVoice =
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang.startsWith('en')) ||
+        null;
+      if (enVoice) utter.voice = enVoice;
+
+      synth.speak(utter);
+    } catch {
+      // Speech synthesis not supported on this device
+    }
   }, [voiceOn]);
 
   function handleFlip() {
-    setFlipped(prev => {
-      if (!prev && words[index]) speak(words[index].word);
-      return !prev;
-    });
+    const willReveal = !flipped;
+    setFlipped(willReveal);
+    if (willReveal && words[index]) speak(words[index].word);
   }
 
   function handlePrev() {
@@ -44,7 +72,7 @@ export default function StudyPage() {
 
   if (words.length === 0) {
     return (
-      <main className="flex flex-col min-h-screen px-4 py-8 max-w-md mx-auto w-full">
+      <main className="flex flex-col min-h-screen px-4 pt-8 page-safe max-w-md mx-auto w-full">
         <Link href="/" className="flex items-center gap-1 text-blue-500 text-sm mb-6 hover:text-blue-700">
           ← 홈으로
         </Link>
@@ -63,7 +91,7 @@ export default function StudyPage() {
   const current = words[index];
 
   return (
-    <main className="flex flex-col min-h-screen px-4 py-8 max-w-md mx-auto w-full">
+    <main className="flex flex-col min-h-screen px-4 pt-8 page-safe max-w-md mx-auto w-full">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <Link href="/" className="flex items-center gap-1 text-blue-500 text-sm hover:text-blue-700">
@@ -79,7 +107,7 @@ export default function StudyPage() {
         </button>
       </div>
 
-      <h1 className="text-2xl font-bold text-slate-800 mb-1">카드 학습</h1>
+      <h1 className="text-2xl font-bold text-slate-800 mb-1">단어 암기</h1>
       <p className="text-slate-500 text-sm mb-6">카드를 클릭하면 뒤집혀요</p>
 
       {/* Progress */}
@@ -97,10 +125,10 @@ export default function StudyPage() {
 
       {/* Card */}
       <div
-        className="card-scene flex-1 min-h-[280px] cursor-pointer mb-8"
+        className="card-scene flex-1 min-h-[260px] cursor-pointer mb-6"
         onClick={handleFlip}
       >
-        <div className={`card-inner h-full min-h-[280px] ${flipped ? 'flipped' : ''}`}>
+        <div className={`card-inner h-full min-h-[260px] ${flipped ? 'flipped' : ''}`}>
           {/* Front */}
           <div className="card-face bg-blue-600 shadow-xl">
             <div className="text-center px-8">
@@ -132,14 +160,14 @@ export default function StudyPage() {
         <button
           onClick={handlePrev}
           disabled={index === 0}
-          className="flex-1 py-3 bg-white shadow rounded-xl text-slate-600 font-medium disabled:opacity-40 hover:bg-slate-50 transition-colors"
+          className="flex-1 py-3.5 bg-white shadow rounded-xl text-slate-600 font-medium disabled:opacity-40 active:bg-slate-100 transition-colors"
         >
           ← 이전
         </button>
         <button
           onClick={handleNext}
           disabled={index === words.length - 1}
-          className="flex-1 py-3 bg-blue-500 hover:bg-blue-600 shadow rounded-xl text-white font-medium disabled:opacity-40 transition-colors"
+          className="flex-1 py-3.5 bg-blue-500 active:bg-blue-700 shadow rounded-xl text-white font-medium disabled:opacity-40 transition-colors"
         >
           다음 →
         </button>

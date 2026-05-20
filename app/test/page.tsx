@@ -48,7 +48,7 @@ export default function TestPage() {
 
   if (phase === 'setup') {
     return (
-      <main className="flex flex-col min-h-screen px-4 py-8 max-w-md mx-auto w-full">
+      <main className="flex flex-col min-h-screen px-4 pt-8 page-safe max-w-md mx-auto w-full">
         <Link href="/" className="flex items-center gap-1 text-blue-500 text-sm mb-6 hover:text-blue-700">
           ← 홈으로
         </Link>
@@ -101,7 +101,7 @@ export default function TestPage() {
 
   if (phase === 'done') {
     return (
-      <main className="flex flex-col min-h-screen px-4 py-8 max-w-md mx-auto w-full items-center justify-center text-center gap-5">
+      <main className="flex flex-col min-h-screen px-4 pt-8 page-safe max-w-md mx-auto w-full items-center justify-center text-center gap-5">
         <div className="text-6xl">🏆</div>
         <h2 className="text-2xl font-bold text-slate-800">테스트 완료!</h2>
         <p className="text-slate-500">이번 세션에서 <span className="text-green-500 font-bold">{memorizedInSession}개</span>를 암기 완료했어요</p>

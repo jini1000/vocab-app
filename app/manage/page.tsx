@@ -42,7 +42,7 @@ export default function ManagePage() {
     }`;
 
   return (
-    <main className="flex flex-col min-h-screen px-4 py-8 max-w-md mx-auto w-full">
+    <main className="flex flex-col min-h-screen px-4 pt-8 page-safe max-w-md mx-auto w-full">
       <Link href="/" className="flex items-center gap-1 text-blue-500 text-sm mb-6 hover:text-blue-700">
         ← 홈으로
       </Link>

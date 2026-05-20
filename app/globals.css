@@ -5,10 +5,33 @@
   --foreground: #1e293b;
 }
 
+html {
+  height: 100%;
+  /* Use dvh where supported for accurate mobile viewport height */
+  height: 100dvh;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+  /* Prevent rubber-band overscroll on iOS */
+  overscroll-behavior: none;
+  /* Prevent font size adjustment on orientation change */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Safe area padding for notch/home-indicator phones */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Prevent double-tap zoom delay on interactive elements */
+button, a, input, textarea, select {
+  touch-action: manipulation;
+}
+
+/* iOS-style momentum scrolling on scrollable containers */
+.overflow-y-auto, .overflow-auto {
+  -webkit-overflow-scrolling: touch;
 }
 
 /* Card flip animation */
@@ -22,10 +45,12 @@ body {
   height: 100%;
   transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
 }
 
 .card-inner.flipped {
   transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
 }
 
 .card-face {
@@ -42,6 +67,7 @@ body {
 
 .card-back {
   transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg);
 }
 
 /* Tap hint pulse */
@@ -52,4 +78,9 @@ body {
 
 .pulse-hint {
   animation: pulse-hint 2s ease-in-out infinite;
+}
+
+/* Safe area aware page padding */
+.page-safe {
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 2rem));
 }
